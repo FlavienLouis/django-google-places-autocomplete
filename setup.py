@@ -2,19 +2,31 @@
 Setup script for django-google-places-autocomplete.
 """
 
+import os
+import re
 import setuptools
 
-from django_google_places_autocomplete import __version__, __project__
+
+def read_package_variable(key, filename='__init__.py'):
+    """Read the value of a variable from the package without importing it."""
+    path = os.path.join(os.path.dirname(__file__), 'django_google_places_autocomplete', filename)
+    with open(path, 'r', encoding='utf-8') as f:
+        for line in f:
+            m = re.match(rf"^{key}\s*=\s*['\"]([^'\"]+)['\"]", line.strip())
+            if m:
+                return m.group(1)
+    return None
+
 
 setuptools.setup(
-    name=__project__,
-    version=__version__,
-    author='BSDQ',
-    author_email='info@bsdq.org',
+    name=read_package_variable('__project__'),
+    version=read_package_variable('__version__'),
+    author='FlavienLouis',
+    author_email='flouis@reptile.tech',
     description='Django widget and field for Google Places Autocomplete (address autofill)',
     long_description=open('README.md', 'r', encoding='utf-8').read(),
     long_description_content_type='text/markdown',
-    url='https://github.com/bsdq/django-google-places-autocomplete',
+    url='https://github.com/FlavienLouis/django-google-places-autocomplete',
     packages=setuptools.find_packages(),
     include_package_data=True,
     package_data={
