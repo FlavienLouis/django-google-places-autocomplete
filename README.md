@@ -100,3 +100,55 @@ twine upload dist/*
 ## License
 
 BSD.
+
+
+## Postal code and formatted address
+
+By default the widget builds the address from Google `address_components`, so the **postal code** is included. The country line is omitted unless you pass `include_country_in_address=True`.
+
+```python
+GooglePlacesAutocompleteWidget(
+    include_country_in_address=False,  # default; no trailing "Canada"
+    format_address_from_components=True,  # default; includes postal_code
+)
+```
+
+To use Google’s `formatted_address` instead (postal code may be missing in some locales):
+
+```python
+GooglePlacesAutocompleteWidget(format_address_from_components=False)
+```
+
+## Requiring a suggestion (not free typing)
+
+1. Use the widget with `require_place_selection=True`.
+2. Add a companion hidden field per address field: `{field_name}_place_id`.
+3. Render the hidden input in your template (or loop `hidden_fields`).
+4. Call `require_places_selection(form, 'address_field', ...)` in `clean()`.
+
+```python
+from django import forms
+from django_google_places_autocomplete import (
+    GooglePlacesAutocompleteWidget,
+    require_places_selection,
+)
+
+class MyForm(forms.ModelForm):
+    address_place_id = forms.CharField(required=False, widget=forms.HiddenInput())
+
+    class Meta:
+        model = MyModel
+        fields = '__all__'
+        widgets = {
+            'address': GooglePlacesAutocompleteWidget(require_place_selection=True),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        require_places_selection(self, 'address')
+        return cleaned_data
+```
+
+If the user types manually, the hidden `place_id` is cleared and validation fails when the text box is non-empty.
+
+**Note:** This check is based on the submitted `place_id`. It improves UX discipline; for high-assurance verification you would validate `place_id` server-side with the Places API.

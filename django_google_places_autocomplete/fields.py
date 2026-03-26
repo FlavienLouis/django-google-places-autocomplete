@@ -13,9 +13,8 @@ class GooglePlacesAddressField(forms.CharField):
     Use for address inputs that should offer Google Places suggestions.
     """
 
-    def __init__(self, country_restriction='ca', *args, **kwargs):
-        kwargs.setdefault(
-            'widget',
-            GooglePlacesAutocompleteWidget(country_restriction=country_restriction),
-        )
-        super().__init__(*args, **kwargs)
+    def __init__(self, country_restriction='ca', widget=None, **kwargs):
+        if widget is None:
+            widget = GooglePlacesAutocompleteWidget(country_restriction=country_restriction)
+        kwargs.setdefault('widget', widget)
+        super().__init__(**kwargs)
